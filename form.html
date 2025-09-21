@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jogars-Unit Kearsipan</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://www.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- PDF Generation Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Styling untuk splash screen */
+        #splash-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #111827; /* Dark background */
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.8s ease-out 2.5s; /* Fade out after animation */
+        }
+        #splash-screen.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+        .logo-splash {
+            width: 150px;
+            animation: fadeIn 1.5s ease-in-out;
+        }
+        .loading-bar-container {
+            width: 48%;
+            margin-top: 2rem;
+            background-color: #374151; /* gray-700 */
+            border-radius: 9999px;
+            height: 0.5rem;
+        }
+        .loading-bar {
+            height: 100%;
+            width: 0;
+            background-color: #ef4444; /* red-500 */
+            border-radius: inherit;
+            animation: load 2s ease-in-out forwards;
+        }
+        .chevron {
+            transition: transform 0.3s ease-in-out;
+        }
+        .rotate-180 {
+            transform: rotate(180deg);
+        }
+
+        @keyframes load {
+            from { width: 0%; }
+            to { width: 100%; }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800">
+
+    <!-- Splash Screen -->
+    <div id="splash-screen">
+        <img src="https://ik.imagekit.io/logojkdiy/Z-Inclusion%20Logo%20(3).png?updatedAt=1758461698044" alt="Logo" class="logo-splash">
+        <div class="loading-bar-container">
+            <div class="loading-bar"></div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div id="main-content" class="hidden">
+        <main class="w-full max-w-2xl mx-auto p-4 sm:p-6">
+            <!-- Header with Logo -->
+            <header class="text-center mb-6">
+                <img src="https://ik.imagekit.io/logojkdiy/Z-Inclusion%20Logo%20(3).png?updatedAt=1758461698044" alt="Logo Perusahaan" class="h-16 mx-auto mb-4">
+                <h1 class="text-2xl font-bold text-gray-900">Jogars-Unit Kearsipan</h1>
+                <p class="text-gray-600 mt-1 text-sm">Dikelola oleh: SI-LMSt OJK DIY</p>
+            </header>
+
+            <!-- Form Input -->
+            <div class="bg-white p-6 rounded-xl shadow-md mb-8">
+                <h2 class="text-xl font-semibold mb-4 border-b pb-2">Entri Data Baru</h2>
+                <form id="arsip-form" class="grid grid-cols-1 gap-4">
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label for="tanggal" class="block text-sm font-medium text-gray-700 mb-1">Tanggal</label>
+                            <input type="text" id="tanggal" name="tanggal" class="w-full px-3 py-2 bg-gray-100 border border-gray-300 rounded-md" readonly>
+                        </div>
+                        <div>
+                            <label for="jam" class="block text-sm font-medium text-gray-700 mb-1">Jam</label>
+                            <input type="text" id="jam" name="jam" class="w-full px-3 py-2 bg-gray-100 border border-gray-300 rounded-md" readonly>
+                        </div>
+                    </div>
+                    <div>
+                        <label for="nama_petugas" class="block text-sm font-medium text-gray-700 mb-1">Nama Petugas</label>
+                        <input type="text" id="nama_petugas" name="nama_petugas" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-red-500 focus:border-red-500" placeholder="Masukkan nama lengkap" required>
+                    </div>
+                    <div>
+                        <label for="nama_box" class="block text-sm font-medium text-gray-700 mb-1">Nama Box (Perusahaan)</label>
+                        <input type="text" id="nama_box" name="nama_box" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-red-500 focus:border-red-500" placeholder="Gunakan EYD yang benar" required>
+                    </div>
+                    <div>
+                        <label for="tahun_dokumen" class="block text-sm font-medium text-gray-700 mb-1">Tahun Dokumen</label>
+                        <input type="text" id="tahun_dokumen" name="tahun_dokumen" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-red-500 focus:border-red-500" placeholder="Contoh: 2020-2022" required>
+                    </div>
+                    <div>
+                        <label for="lokasi_simpan" class="block text-sm font-medium text-gray-700 mb-1">Lokasi Simpan</label>
+                        <select id="lokasi_simpan" name="lokasi_simpan" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-red-500 focus:border-red-500" required>
+                            <option value="">Pilih Lokasi</option>
+                            <option value="RSA Lantai 2">RSA Lantai 2</option>
+                            <option value="RSA Lantai 4">RSA Lantai 4</option>
+                            <option value="Lantai 3">Lantai 3</option>
+                            <option value="SKA Indoarsip">SKA Indoarsip</option>
+                        </select>
+                    </div>
+                    <div class="flex justify-end mt-4">
+                        <button type="submit" class="w-full bg-red-600 text-white font-bold py-3 px-6 rounded-lg shadow-md hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 transition-transform transform hover:scale-105 disabled:bg-gray-400">
+                            Simpan Data
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Tabel Rekapitulasi (Collapsible) -->
+            <div class="bg-white rounded-xl shadow-md">
+                <div id="rekap-header" class="p-4 cursor-pointer flex justify-between items-center border-b">
+                    <h2 class="text-xl font-semibold">Rekapitulasi Data</h2>
+                    <svg id="chevron-icon" xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 chevron" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                    </svg>
+                </div>
+                <div id="rekap-content" class="hidden p-4">
+                     <button id="download-pdf" class="w-full mb-4 bg-gray-800 text-white font-bold py-2 px-4 rounded-lg shadow-md hover:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-700 flex items-center justify-center gap-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                          <path fill-rule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clip-rule="evenodd" />
+                        </svg>
+                        Unduh Laporan (PDF)
+                    </button>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm text-left text-gray-500">
+                            <thead class="text-xs text-gray-700 uppercase bg-gray-50">
+                                <tr>
+                                    <th scope="col" class="px-4 py-3">No</th>
+                                    <th scope="col" class="px-4 py-3">Waktu</th>
+                                    <th scope="col" class="px-4 py-3">Petugas</th>
+                                    <th scope="col" class="px-4 py-3">Nama Box</th>
+                                    <th scope="col" class="px-4 py-3">Tahun</th>
+                                    <th scope="col" class="px-4 py-3">Lokasi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="arsip-table-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <footer class="text-center mt-8 mb-4">
+                <p class="text-xs text-gray-500">Jl. Jend. Sudirman No.22, Gowongan, Kec. Jetis, Kota Yogyakarta, Daerah Istimewa Yogyakarta 55233</p>
+            </footer>
+        </main>
+    </div>
+
+    <script type="module">
+        // Firebase SDK Imports
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, addDoc, query, orderBy, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const { jsPDF } = window.jspdf;
+
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : { apiKey: "DEMO", authDomain: "DEMO", projectId: "DEMO" };
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-jogars-app';
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        
+        // Global variable to store fetched data for PDF generation
+        let currentArsipData = [];
+
+        document.addEventListener('DOMContentLoaded', function () {
+            // Definisikan elemen-elemen
+            const splashScreen = document.getElementById('splash-screen');
+            const mainContent = document.getElementById('main-content');
+            const dateInputElement = document.getElementById('tanggal');
+            const timeInputElement = document.getElementById('jam');
+            const arsipForm = document.getElementById('arsip-form');
+            const tableBody = document.getElementById('arsip-table-body');
+            const submitButton = arsipForm.querySelector('button[type="submit"]');
+            const rekapHeader = document.getElementById('rekap-header');
+            const rekapContent = document.getElementById('rekap-content');
+            const chevronIcon = document.getElementById('chevron-icon');
+            const downloadPdfButton = document.getElementById('download-pdf');
+
+            // Logika Splash Screen
+            setTimeout(() => {
+                splashScreen.classList.add('hidden');
+                mainContent.classList.remove('hidden');
+            }, 2800);
+
+            // Toggle Rekapitulasi
+            rekapHeader.addEventListener('click', () => {
+                rekapContent.classList.toggle('hidden');
+                chevronIcon.classList.toggle('rotate-180');
+            });
+            
+            function updateLiveDateTime() { /* ... no changes ... */ }
+            setInterval(updateLiveDateTime, 1000);
+            updateLiveDateTime();
+
+            function formatFirestoreTimestamp(timestamp) {
+                if (!timestamp) return { date: '-', time: '-' };
+                const date = timestamp.toDate();
+                const d = String(date.getDate()).padStart(2, '0');
+                const m = String(date.getMonth() + 1).padStart(2, '0');
+                const y = date.getFullYear();
+                const h = String(date.getHours()).padStart(2, '0');
+                const min = String(date.getMinutes()).padStart(2, '0');
+                return { date: `${d}-${m}-${y}`, time: `${h}:${min}` };
+            }
+
+            function listenForData() {
+                const arsipCollectionRef = collection(db, `artifacts/${appId}/public/data/arsip`);
+                const q = query(arsipCollectionRef, orderBy("createdAt", "desc"));
+
+                onSnapshot(q, (querySnapshot) => {
+                    tableBody.innerHTML = '';
+                    currentArsipData = []; // Reset data
+                    if (querySnapshot.empty) {
+                        tableBody.innerHTML = `<tr><td colspan="6" class="px-6 py-4 text-center text-gray-400">Belum ada data.</td></tr>`;
+                        return;
+                    }
+                    
+                    let counter = 1;
+                    querySnapshot.forEach((doc) => {
+                        const data = doc.data();
+                        currentArsipData.push(data); // Store for PDF
+                        const { date, time } = formatFirestoreTimestamp(data.createdAt);
+                        const row = document.createElement('tr');
+                        row.className = 'bg-white border-b hover:bg-gray-50 text-xs';
+                        row.innerHTML = `
+                            <td class="px-4 py-2 font-medium text-gray-900">${counter++}</td>
+                            <td class="px-4 py-2">${date}<br>${time}</td>
+                            <td class="px-4 py-2">${data.petugas}</td>
+                            <td class="px-4 py-2 font-semibold">${data.namaBox}</td>
+                            <td class="px-4 py-2">${data.tahun}</td>
+                            <td class="px-4 py-2">${data.lokasi}</td>
+                        `;
+                        tableBody.appendChild(row);
+                    });
+                });
+            }
+
+            // Authentication and Data Listening
+            onAuthStateChanged(auth, (user) => {
+                if (user) listenForData();
+                else signInAnonymously(auth).catch((error) => console.error("Anonymous sign-in error:", error));
+            });
+
+            // Form Submission
+            arsipForm.addEventListener('submit', async function (e) {
+                e.preventDefault(); 
+                submitButton.disabled = true;
+                submitButton.textContent = 'Menyimpan...';
+
+                try {
+                    const arsipCollectionRef = collection(db, `artifacts/${appId}/public/data/arsip`);
+                    await addDoc(arsipCollectionRef, {
+                        petugas: document.getElementById('nama_petugas').value,
+                        namaBox: document.getElementById('nama_box').value,
+                        tahun: document.getElementById('tahun_dokumen').value,
+                        lokasi: document.getElementById('lokasi_simpan').value,
+                        createdAt: serverTimestamp()
+                    });
+                    
+                    arsipForm.reset();
+                    updateLiveDateTime();
+                    document.getElementById('nama_petugas').focus();
+                } catch (error) {
+                    console.error("Error adding document: ", error);
+                    alert("Gagal menyimpan data.");
+                } finally {
+                    submitButton.disabled = false;
+                    submitButton.textContent = 'Simpan Data';
+                }
+            });
+
+            // PDF Generation
+            downloadPdfButton.addEventListener('click', () => {
+                const doc = new jsPDF();
+                const logoUrl = 'https://ik.imagekit.io/logojkdiy/Z-Inclusion%20Logo%20(3).png?updatedAt=1758461698044';
+
+                // We need to load the image and convert it to Base64 to embed it in the PDF
+                const img = new Image();
+                img.crossOrigin = "Anonymous";
+                img.src = logoUrl;
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    canvas.width = img.width;
+                    canvas.height = img.height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0);
+                    const dataURL = canvas.toDataURL('image/png');
+
+                    // 1. Header (Kop Surat)
+                    doc.addImage(dataURL, 'PNG', 15, 12, 20, 20); // Logo
+                    doc.setFont('helvetica', 'bold');
+                    doc.setFontSize(16);
+                    doc.text('Laporan Rekapitulasi Data Arsip', 40, 20);
+                    doc.setFontSize(10);
+                    doc.setFont('helvetica', 'normal');
+                    doc.text('Jogars-Unit Kearsipan (Dikelola oleh: SI-LMSt OJK DIY)', 40, 27);
+                    doc.setLineWidth(0.5);
+                    doc.line(15, 35, 195, 35); // Garis kop
+
+                    // 2. Table
+                    const tableColumn = ["No", "Tanggal", "Jam", "Petugas", "Nama Box", "Tahun", "Lokasi"];
+                    const tableRows = [];
+
+                    currentArsipData.forEach((data, index) => {
+                        const { date, time } = formatFirestoreTimestamp(data.createdAt);
+                        const rowData = [
+                            index + 1,
+                            date,
+                            time,
+                            data.petugas,
+                            data.namaBox,
+                            data.tahun,
+                            data.lokasi
+                        ];
+                        tableRows.push(rowData);
+                    });
+
+                    doc.autoTable(tableColumn, tableRows, { startY: 45 });
+
+                    // 3. Footer
+                    const pageCount = doc.internal.getNumberOfPages();
+                    for (let i = 1; i <= pageCount; i++) {
+                        doc.setPage(i);
+                        const today = new Date();
+                        const dateStr = today.toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' });
+                        
+                        doc.setFontSize(8);
+                        doc.setTextColor(150);
+                        doc.text(`Laporan ini dicetak melalui aplikasi Jogars-Unit Kearsipan pada ${dateStr}.`, 15, doc.internal.pageSize.height - 15);
+                        doc.text('Jl. Jend. Sudirman No.22, Gowongan, Kec. Jetis, Kota Yogyakarta, DIY 55233', 15, doc.internal.pageSize.height - 10);
+                    }
+                    
+                    doc.save('Laporan-Rekapitulasi-Arsip.pdf');
+                };
+                img.onerror = () => {
+                    alert('Gagal memuat logo untuk PDF. Laporan akan dibuat tanpa logo.');
+                    // Di sini Anda bisa memanggil fungsi generate PDF lagi tanpa logo
+                };
+            });
+             function updateLiveDateTime() {
+                const now = new Date();
+                const day = String(now.getDate()).padStart(2, '0');
+                const month = String(now.getMonth() + 1).padStart(2, '0');
+                const year = now.getFullYear();
+                const hours = String(now.getHours()).padStart(2, '0');
+                const minutes = String(now.getMinutes()).padStart(2, '0');
+                const seconds = String(now.getSeconds()).padStart(2, '0');
+                
+                dateInputElement.value = `${day}-${month}-${year}`;
+                timeInputElement.value = `${hours}:${minutes}:${seconds}`;
+            }
+        });
+    </script>
+</body>
+</html>
+
